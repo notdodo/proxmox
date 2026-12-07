@@ -1,4 +1,4 @@
-"""Helper functions for the Pulumi component library."""
+"""Shared helper functions for the homelab stack."""
 
 from __future__ import annotations
 

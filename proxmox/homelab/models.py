@@ -1,8 +1,14 @@
-"""Provider-level performance knobs for Proxmox guests."""
-
-from __future__ import annotations
+"""Shared models for the Proxmox homelab stack."""
 
 from dataclasses import dataclass
+from enum import StrEnum
+
+
+class Datastore(StrEnum):
+    """Default Proxmox storage identifiers."""
+
+    LOCAL = "local"
+    LOCAL_LVM = "local-lvm"
 
 
 @dataclass(frozen=True)

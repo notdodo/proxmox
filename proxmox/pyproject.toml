@@ -11,7 +11,7 @@ dependencies = [
     "pulumi-proxmoxve>=8.3.0",
     "pulumi-random>=4.21.1",
     "pulumi-tls>=5.5.1",
-    "pulumiverse-acme>=0.16.3",
+    "pulumiverse-acme>=0.19.1",
 ]
 
 [dependency-groups]

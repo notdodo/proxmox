@@ -1,4 +1,4 @@
-"""Typed production settings for the Proxmox homelab stack."""
+"""Typed settings for the single Proxmox homelab stack."""
 
 from __future__ import annotations
 
@@ -6,33 +6,33 @@ from dataclasses import dataclass, field
 from ipaddress import IPv4Address
 from typing import TYPE_CHECKING
 
-from proxmox_components import (
+from .adguard import AdGuardConfig, AdGuardInstanceConfig, LxcRuntimeConfig
+from .adguard_config import (
     AdGuardAllowRule,
-    AdGuardConfig,
     AdGuardDnsConfig,
     AdGuardFilteringConfig,
     AdGuardHttpConfig,
     AdGuardHttpDohConfig,
-    AdGuardInstanceConfig,
     AdGuardLogConfig,
     AdGuardTlsConfig,
-    BridgeConfig,
-    Datastore,
-    DebianLxcTemplateConfig,
     FilterListConfig,
-    GuestOS,
-    PortainerVmConfig,
-    ProxmoxNodeConfig,
-    UserConfig,
-    VmPerformanceConfig,
 )
-from proxmox_components.containers import LxcRuntimeConfig
-from proxmox_components.performance import LxcPerformanceConfig
+from .foundation import BridgeConfig, ProxmoxNodeConfig, UserConfig
+from .models import Datastore, LxcPerformanceConfig, VmPerformanceConfig
+from .portainer import PortainerVmConfig
+from .templates import DebianLxcTemplateConfig
+from .vms import GuestOS
 
 if TYPE_CHECKING:
     import pulumi
 
 ALL_INTERFACES = IPv4Address(0).compressed
+UBUNTU_CLOUD_IMAGE_RELEASE = "20260801"
+UBUNTU_CLOUD_IMAGE_SHA256 = (
+    "0533b0655c32e68b31d792ecd6ccfca95abdbc536c4446874fe0513bd4140ffe"
+)
+DEBIAN_LXC_IMAGE_VERSION = "13.6-1"
+DEBIAN_LXC_IMAGE_SHA512 = "4c0c27ca6ceab5ef0b84db57825a00f26157ef1854bafe97297813e1cbe8ecb8cc9c453cab6b3b0efe1ba193a50c47ece1e41d950e411b8730b835b71e9e754b"
 
 
 @dataclass
@@ -121,8 +121,8 @@ class AdGuardSpec:
 
 
 @dataclass
-class ProductionSettings:
-    """Complete production stack settings."""
+class HomelabSettings:
+    """Complete settings for the homelab stack."""
 
     acme: AcmeSettings
     adguard: AdGuardSpec
@@ -136,10 +136,10 @@ class ProductionSettings:
     vms: list[VmSpec]
 
 
-def build_production_settings(config: pulumi.Config) -> ProductionSettings:
-    """Build the production stack settings from Pulumi config and defaults."""
+def build_settings(config: pulumi.Config) -> HomelabSettings:
+    """Build stack settings from Pulumi config and defaults."""
     node_name = config.require("proxmox_node_name")
-    return ProductionSettings(
+    return HomelabSettings(
         node=ProxmoxNodeConfig(
             name=node_name,
             management_cidr=config.require("proxmox_node_cidr"),
@@ -188,9 +188,16 @@ def build_production_settings(config: pulumi.Config) -> ProductionSettings:
                 resource_name="ubuntu-cloud-image",
                 content_type="import",
                 datastore_id=Datastore.LOCAL,
-                file_name="ubuntu-24.04-server-cloudimg-amd64.qcow2",
-                url="https://cloud-images.ubuntu.com/releases/noble/release/ubuntu-24.04-server-cloudimg-amd64.img",
-                checksum="53fdde898feed8b027d94baa9cfe8229867f330a1d9c49dc7d84465ee7f229f7",
+                file_name=(
+                    "ubuntu-24.04-server-cloudimg-amd64-"
+                    f"{UBUNTU_CLOUD_IMAGE_RELEASE}.qcow2"
+                ),
+                url=(
+                    "https://cloud-images.ubuntu.com/releases/noble/"
+                    f"release-{UBUNTU_CLOUD_IMAGE_RELEASE}/"
+                    "ubuntu-24.04-server-cloudimg-amd64.img"
+                ),
+                checksum=UBUNTU_CLOUD_IMAGE_SHA256,
                 checksum_algorithm="sha256",
                 upload_timeout=1800,
             ),
@@ -208,15 +215,21 @@ def build_production_settings(config: pulumi.Config) -> ProductionSettings:
                 datastore_id=Datastore.LOCAL,
                 file_name="virtio-win.iso",
                 url="https://fedorapeople.org/groups/virt/virtio-win/direct-downloads/stable-virtio/virtio-win.iso",
+                overwrite=False,
                 upload_timeout=3600,
             ),
             DownloadedImageSpec(
                 resource_name="debian-13-lxc-image",
                 content_type="vztmpl",
                 datastore_id=Datastore.LOCAL,
-                file_name="debian-13-standard_13.1-2_amd64.tar.zst",
-                url="http://download.proxmox.com/images/system/debian-13-standard_13.1-2_amd64.tar.zst",
-                checksum="5aec4ab2ac5c16c7c8ecb87bfeeb10213abe96db6b85e2463585cea492fc861d7c390b3f9c95629bf690b95e9dfe1037207fc69c0912429605f208d5cb2621f8",
+                file_name=(
+                    f"debian-13-standard_{DEBIAN_LXC_IMAGE_VERSION}_amd64.tar.zst"
+                ),
+                url=(
+                    "http://download.proxmox.com/images/system/"
+                    f"debian-13-standard_{DEBIAN_LXC_IMAGE_VERSION}_amd64.tar.zst"
+                ),
+                checksum=DEBIAN_LXC_IMAGE_SHA512,
                 checksum_algorithm="sha512",
                 upload_timeout=1800,
             ),
@@ -284,7 +297,7 @@ def build_production_settings(config: pulumi.Config) -> ProductionSettings:
         adguard=AdGuardSpec(
             template_name="debian-template",
             settings=AdGuardConfig(
-                version="v0.107.74",
+                version="v1.0.1",
                 admin_username="notdodo",
                 http=AdGuardHttpConfig(
                     bind_host=ALL_INTERFACES,
@@ -421,6 +434,10 @@ def build_production_settings(config: pulumi.Config) -> ProductionSettings:
                     ),
                     AdGuardAllowRule(domain="teamsystem.musvc2.net", important=True),
                     AdGuardAllowRule(domain="web.facebook.com", important=True),
+                    AdGuardAllowRule(domain="events.rainfocus.com", important=True),
+                    AdGuardAllowRule(
+                        domain="events.eu-west-1.amazonaws.com", important=True
+                    ),
                 ],
                 user_rules=[],
                 lxc_runtime=LxcRuntimeConfig(

@@ -8,14 +8,13 @@ import pulumi
 import pulumi_proxmoxve as proxmoxve
 from pulumi_command.remote import ConnectionArgs
 
-from proxmox_components.helpers import host_from_cidr
+from .helpers import host_from_cidr
 
 
 @dataclass
 class ProxmoxProviderOptions:
-    """Resource options for Proxmox components and first-class resources."""
+    """Provider-backed options and the host SSH connection."""
 
-    component: pulumi.ResourceOptions
     host_connection: ConnectionArgs
     resource: pulumi.ResourceOptions
 
@@ -24,7 +23,6 @@ def create_proxmox_provider_options(config: pulumi.Config) -> ProxmoxProviderOpt
     """Create the Proxmox provider and resource options for the stack."""
     provider = create_proxmox_provider(config)
     return ProxmoxProviderOptions(
-        component=pulumi.ResourceOptions(providers=[provider]),
         host_connection=create_proxmox_host_connection(config),
         resource=pulumi.ResourceOptions(provider=provider),
     )

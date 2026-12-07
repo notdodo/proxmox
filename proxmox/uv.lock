@@ -569,7 +569,7 @@ requires-dist = [
     { name = "pulumi-proxmoxve", specifier = ">=8.3.0" },
     { name = "pulumi-random", specifier = ">=4.21.1" },
     { name = "pulumi-tls", specifier = ">=5.5.1" },
-    { name = "pulumiverse-acme", specifier = ">=0.16.3" },
+    { name = "pulumiverse-acme", specifier = ">=0.19.1" },
 ]
 
 [package.metadata.requires-dev]
@@ -580,7 +580,7 @@ dev = [
 
 [[package]]
 name = "pulumi"
-version = "3.277.0"
+version = "3.279.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "debugpy" },
@@ -597,7 +597,7 @@ dependencies = [
     { name = "typing-extensions" },
 ]
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/9f/f5/4db1d7e9dfce7995dafdb1def35cf27262869972104da1733a69b7d6a0a2/pulumi-3.277.0-py3-none-any.whl", hash = "sha256:237b3c865103ba7f8ed87185e16aae0879540187878142c3c84531975e7913ae", size = 466655, upload-time = "2026-11-18T13:03:41.131Z" },
+    { url = "https://files.pythonhosted.org/packages/d8/13/b9799620cd504b0a12c8a1bb1fc707d42800389615f75da469128d4a2f04/pulumi-3.279.0-py3-none-any.whl", hash = "sha256:ff82c194bd293bac5e8eb7f22a5d492d676b97564062310e0454ba034ce46296", size = 470704, upload-time = "2026-12-02T13:25:52.976Z" },
 ]
 
 [[package]]
